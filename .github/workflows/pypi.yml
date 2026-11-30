@@ -12,9 +12,12 @@ name: Publish
 #   - The release tag must equal the package version in pyproject.toml
 #     ("1.0.0" or "v1.0.0"), or the job fails before anything is uploaded.
 #
-# No GitHub environment while the repository is private (the free plan has
-# none there). Once it is public, create an environment "pypi" and add
-# `environment: pypi` to the publish job, and to the publisher on PyPI.
+# The publish job runs in the GitHub environment "pypi" (Settings >
+# Environments): it may only deploy from version tags, and the PyPI trusted
+# publisher names this environment. The TestPyPI publisher names none, which
+# accepts any. Once the repository is public, add yourself as a required
+# reviewer there so every upload waits for approval (not available for
+# private repositories on this plan).
 
 on:
   release:
@@ -93,6 +96,7 @@ jobs:
     name: Upload to ${{ needs.build.outputs.target }}
     needs: build
     runs-on: ubuntu-latest
+    environment: pypi
     permissions:
       id-token: write  # trusted publishing
     steps:

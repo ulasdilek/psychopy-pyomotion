@@ -170,8 +170,31 @@ def open_dialog(app, **params):
                                       _mainFont=font, _codeFont=font)
     frame.exp = exp
     dlg = dialogs.DlgComponentProperties(frame, comp, exp, editing=True, testing=True)
-    pump(1.5)                                   # attach + background loading
+    pump_until(lambda: _settled(dlg))            # attach + background loading
     return dlg, frame
+
+
+def _settled(dlg) -> bool:
+    """The preview panel is attached, has shown its information (not
+    "loading") and has no load or redraw waiting. An invalid setting may
+    leave no picture, so the picture itself isn't required."""
+    panel = getattr(dlg, "_pyomotion_preview", None)
+    if not panel or panel._pending or panel._debounce.IsRunning():
+        return False
+    info = panel.info.GetLabel()
+    return bool(info.strip()) and "loading" not in info
+
+
+def pump_until(condition, timeout=15.0, step=0.1):
+    """Pump the event loop until *condition()* holds (slow CI runners need
+    more than a fixed wait for the first file load); never fails itself."""
+    end = time.time() + timeout
+    while time.time() < end:
+        pump(step)
+        if condition():
+            pump(0.2)                           # let follow-up events settle
+            return True
+    return False
 
 
 @pytest.fixture
