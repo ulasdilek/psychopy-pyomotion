@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "psychopy-pyomotion"
-version = "0.9.0"
+version = "1.0.0"
 description = "PyoMotion: a Biological Motion component for PsychoPy Builder that plays point-light stimuli from motion-capture data"
 readme = "README.md"
 authors = [
@@ -14,7 +14,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 keywords = ["psychopy", "plugin", "motion capture", "biological motion", "point-light"]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",

@@ -10,7 +10,7 @@ name: Publish
 #     variables > Actions > Variables). Then PyPI, which is public and
 #     permanent (AD-24): set the variable only when that is decided.
 #   - The release tag must equal the package version in pyproject.toml
-#     ("0.9.0" or "v0.9.0"), or the job fails before anything is uploaded.
+#     ("1.0.0" or "v1.0.0"), or the job fails before anything is uploaded.
 #
 # No GitHub environment while the repository is private (the free plan has
 # none there). Once it is public, create an environment "pypi" and add

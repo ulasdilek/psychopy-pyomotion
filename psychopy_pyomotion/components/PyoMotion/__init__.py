@@ -66,7 +66,7 @@ class BiologicalMotionComponent(BaseComponent):
     tooltip = "Play biological-motion point-light animations from MoCap data"
     # earliest PsychoPy version this component works with (not the plugin version)
     version = "2025.2.0"
-    beta = True
+    beta = False
 
     def __init__(
         self,

@@ -10,21 +10,18 @@ PyoMotion loads MoCap recordings, applies optional scrambling, and renders each 
 
 **Requirements:** PsychoPy **2025.2 or later** (tested with the standalone app 2025.2.4 and PsychoPy 2026.2), Python 3.10 or later. Installing the plugin also installs `numpy` and [`c3d`](https://pypi.org/project/c3d/); PsychoPy itself is not installed by the plugin, which goes into PsychoPy's own Python.
 
-PyoMotion is **not on PyPI yet**. Until it is, install a built wheel (`psychopy_pyomotion-<version>-py3-none-any.whl`):
+Install it into PsychoPy's own Python, in one of these ways:
 
-1. In PsychoPy, open **Tools → Plugins & Packages Manager → Packages**.
-2. Click **Install from file** and choose the `.whl` file.
-3. Restart PsychoPy.
+- **Plugins & Packages Manager:** in PsychoPy, open **Tools → Plugins & Packages Manager → Packages**, search for `psychopy-pyomotion` and install it, then restart PsychoPy.
+- **pip**, with PsychoPy's Python (in a terminal where `python` is PsychoPy's interpreter):
 
-Or, with PsychoPy's Python (in a terminal where `python` is PsychoPy's interpreter):
+  ```bash
+  python -m pip install psychopy-pyomotion
+  ```
 
-```bash
-pip install psychopy_pyomotion-0.9.0-py3-none-any.whl
-```
+- **From a wheel file** (`psychopy_pyomotion-<version>-py3-none-any.whl`, e.g. from a GitHub release): **Packages → Install from file**, then restart PsychoPy.
 
-Once it is published, it will be listed in the **Plugins** tab of the same manager, or can be installed with `pip install psychopy-pyomotion`.
-
-The plugin is called **PyoMotion** (installed as `psychopy-pyomotion`, imported as `psychopy_pyomotion`); its component, **Biological Motion**, appears under **Stimuli** in the Builder Components panel, with a *Beta* badge until version 1.0.0.
+The plugin is called **PyoMotion** (installed as `psychopy-pyomotion`, imported as `psychopy_pyomotion`); its component, **Biological Motion**, appears under **Stimuli** in the Builder Components panel.
 
 **Local experiments only:** the component targets PsychoPy (Python). There is no PsychoJS version, so experiments that use it can't run online (e.g. on Pavlovia).
 
@@ -32,8 +29,8 @@ The plugin is called **PyoMotion** (installed as `psychopy-pyomotion`, imported 
 
 Two parts of the plugin go beyond a typical Builder component:
 
-- **The dialog side panel hooks into Builder's dialog code.** When the component dialog opens, a custom control for *MoCap data* ([`components/PyoMotion/ctrls.py`](psychopy_pyomotion/components/PyoMotion/ctrls.py)) schedules [`preview/panel.py`](psychopy_pyomotion/preview/panel.py) to insert an information and preview panel next to the parameter tabs (by restructuring the dialog's sizer). If that fails, it adds a *Preview* tab instead; if that fails too, the dialog stays as in stock PsychoPy. Failures are logged at DEBUG and never raise. The panel only reads the dialog's controls; it never writes the component's parameters. The custom controls register only when wx is loaded and work with both module paths (`psychopy_app` in 2026.2, `psychopy.app` in 2025.2).
-- **The *PsychoPy window* button starts a separate Python process** ([`preview/external.py`](psychopy_pyomotion/preview/external.py)): it runs PsychoPy's own interpreter on a short script that opens a window and plays the preview with the experiment's code, so the exact rendering can be checked without blocking Builder. The process is ended when the dialog closes.
+- **The dialog side panel hooks into Builder's dialog code.** When the component dialog opens, a custom control for *MoCap data* ([`components/PyoMotion/ctrls.py`](https://github.com/ulasdilek/psychopy-pyomotion/blob/main/psychopy_pyomotion/components/PyoMotion/ctrls.py)) schedules [`preview/panel.py`](https://github.com/ulasdilek/psychopy-pyomotion/blob/main/psychopy_pyomotion/preview/panel.py) to insert an information and preview panel next to the parameter tabs (by restructuring the dialog's sizer). If that fails, it adds a *Preview* tab instead; if that fails too, the dialog stays as in stock PsychoPy. Failures are logged at DEBUG and never raise. The panel only reads the dialog's controls; it never writes the component's parameters. The custom controls register only when wx is loaded and work with both module paths (`psychopy_app` in 2026.2, `psychopy.app` in 2025.2).
+- **The *PsychoPy window* button starts a separate Python process** ([`preview/external.py`](https://github.com/ulasdilek/psychopy-pyomotion/blob/main/psychopy_pyomotion/preview/external.py)): it runs PsychoPy's own interpreter on a short script that opens a window and plays the preview with the experiment's code, so the exact rendering can be checked without blocking Builder. The process is ended when the dialog closes.
 
 ### Supported file formats
 
@@ -334,4 +331,4 @@ pytest tests/test_parsers.py::TestTRCParser::test_opensim_layout
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Changes are listed in [CHANGELOG.md](CHANGELOG.md). The sample data and the placeholder walker are from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu).
+MIT, see [LICENSE](https://github.com/ulasdilek/psychopy-pyomotion/blob/main/LICENSE). Changes are listed in [CHANGELOG.md](https://github.com/ulasdilek/psychopy-pyomotion/blob/main/CHANGELOG.md). The sample data and the placeholder walker are from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu).

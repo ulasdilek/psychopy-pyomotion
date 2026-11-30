@@ -36,9 +36,9 @@ Local-only (in `.gitignore`, not in the repository): `plan/` (specs, handoff, `T
 ## CI and releases
 
 - `.github/workflows/tests.yml` runs the whole suite on macOS, Windows and Linux × {PsychoPy 2025.2.4 on Python 3.10, PsychoPy 2026.2 + `psychopy-app` on Python 3.11} (push to `main` except `*.md`, pull requests, manual). Linux installs wxPython from wxPython's Ubuntu 24.04 wheels and runs under `xvfb-run`. PsychoPy 2025.2.4 pins `setuptools==70.3.0`, so the wheel-building tests (`tests/test_packaging.py`, needs setuptools>=77) skip there; don't add setuptools to the `tests` extra. macOS minutes are expensive on the private repository: avoid needless pushes of code.
-- `.github/workflows/pypi.yml` runs on a published GitHub Release: the tag (`0.9.0` or `v0.9.0`) must equal `project.version`; it uploads with trusted publishing to **TestPyPI unless** the release is not a pre-release **and** the repository variable `PUBLISH_TO_PYPI` is `true`. A PyPI upload is public and permanent: only on the user's explicit decision. When the repository goes public, add a `pypi` environment to the publish job.
+- `.github/workflows/pypi.yml` runs on a published GitHub Release: the tag (`1.0.0` or `v1.0.0`) must equal `project.version`; it uploads with trusted publishing to **TestPyPI unless** the release is not a pre-release **and** the repository variable `PUBLISH_TO_PYPI` is `true`. A PyPI upload is public and permanent: only on the user's explicit decision. When the repository goes public, add a `pypi` environment to the publish job.
 - `tests/test_packaging.py` checks the wheel's exact file list (only `psychopy_pyomotion`, icons, placeholder, LICENSE) and installs it into a fresh venv; `tests/test_entry_points.py` loads the entry point as PsychoPy's Plugin Manager does.
-- Supported PsychoPy: 2025.2 and later. The component's `version` attribute is that minimum (`"2025.2.0"`), not the plugin version; `beta = True` until 1.0.0.
+- Supported PsychoPy: 2025.2 and later. The component's `version` attribute is that minimum (`"2025.2.0"`), not the plugin version; `beta = False` since 1.0.0 (0.9.0 on TestPyPI was the last beta).
 
 ## Key constraint
 

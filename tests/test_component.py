@@ -71,7 +71,7 @@ class TestInstantiation:
                 assert (icon.parent / theme / name).is_file()
         # earliest PsychoPy version, not the plugin's own version (OQ-V3-11)
         assert cls.version == "2025.2.0"
-        assert cls.beta is True  # until 1.0.0 on PyPI (OQ-V3-15)
+        assert cls.beta is False  # beta ended with 1.0.0 (OQ-V3-15)
 
 
 class TestCodeGeneration:
