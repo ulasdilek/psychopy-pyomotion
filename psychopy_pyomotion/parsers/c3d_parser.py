@@ -79,6 +79,8 @@ def _point_units(reader: c3d.Reader) -> str | None:
 
 
 class C3DParser(BaseMoCapParser):
+    """Read C3D files (Z up; units from ``POINT:UNITS``; gaps from negative residuals)."""
+
     supported_extensions = ["c3d"]
     format_name = "C3D"
 

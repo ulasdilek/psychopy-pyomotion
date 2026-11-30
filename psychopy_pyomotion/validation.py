@@ -217,26 +217,43 @@ def is_off(value) -> bool:
     return str(value).strip().lstrip("$").lower() in ("false", "0", "0.0", "", "none")
 
 
+def no_dollar(value, label: str) -> str | None:
+    """Number fields are code already (Builder shows a $ next to them) and
+    PsychoPy writes their value into the script as it is, so a leading ``$``
+    would be a syntax error in the generated experiment."""
+    text = str(value).strip()
+    if text.startswith("$"):
+        return (f"{label} is code already (see the $ next to it): type "
+                f"{text[1:].strip() or 'the value'} without the $.")
+    return None
+
+
+def _number_field(label: str, **kwargs):
+    """Rule for a Builder 'num' field: no leading $, then the number checks."""
+    return lambda v, get: no_dollar(v, label) or validate_number(v, label, **kwargs)
+
+
 FIELD_RULES = {
     "frameStart": lambda v, get: validate_frame_start(v),
     "frameStop": lambda v, get: validate_frame_stop(v, get("frameStart")),
     "scale": lambda v, get: validate_scale(v, auto=auto_scale_on(get("autoScale"))),
-    "autoScaleFraction": lambda v, get: validate_number(v, "Fit height", minimum=0, min_exclusive=True),
+    "autoScaleFraction": _number_field("Fit height", minimum=0, min_exclusive=True),
     "startingCoord": lambda v, get: validate_vector(v, "Starting coord"),
     "rotationPRY": lambda v, get: validate_vector(v, "Rotation"),
     "markerSelection": lambda v, get: validate_marker_selection(v),
-    "opacity": lambda v, get: validate_number(v, "Opacity", minimum=0, maximum=1, required=True),
+    "opacity": _number_field("Opacity", minimum=0, maximum=1, required=True),
     "markerSize": lambda v, get: validate_number(v, "Marker size", minimum=0, min_exclusive=True),
-    "speed": lambda v, get: validate_number(v, "Speed", minimum=0, min_exclusive=True, required=True),
-    "spatialScramble": lambda v, get: validate_number(v, "Spatial scramble", minimum=0, maximum=1, required=True),
+    "speed": _number_field("Speed", minimum=0, min_exclusive=True, required=True),
+    "spatialScramble": _number_field("Spatial scramble", minimum=0, maximum=1, required=True),
     "scrambleArea": lambda v, get: validate_scramble_area(v),
     # not checked while Temporal scramble is False (the field is greyed out then)
-    "temporalSegments": lambda v, get: validate_number(
-        v, "Time segments", minimum=2, integer=True, required=True
+    "temporalSegments": lambda v, get: (
+        no_dollar(v, "Time segments")
+        or validate_number(v, "Time segments", minimum=2, integer=True, required=True)
     ) if not is_off(get("temporalScramble")) else None,
     "frameRate": lambda v, get: validate_number(v, "Frame rate", minimum=0, min_exclusive=True),
     "missingPosition": lambda v, get: validate_vector(v, "Missing position", lengths=(2,)),
-    "noiseMarkerCount": lambda v, get: validate_number(v, "Noise marker count", minimum=0, integer=True, required=True),
+    "noiseMarkerCount": _number_field("Noise marker count", minimum=0, integer=True, required=True),
 }
 
 # When a field changes, these other fields must be re-checked.

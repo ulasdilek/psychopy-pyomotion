@@ -7,6 +7,7 @@ psychopy-plugin-template/
 /tools/
 builder_test/
 /sample_experiment.py
+docs/_build/
 
 # Python
 __pycache__/

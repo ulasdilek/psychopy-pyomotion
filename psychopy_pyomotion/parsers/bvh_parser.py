@@ -55,6 +55,8 @@ def _rotations(axis: str, degrees: np.ndarray) -> np.ndarray:
 
 
 class BVHParser(BaseMoCapParser):
+    """Read BVH files: joint positions by forward kinematics (cm assumed, Y up)."""
+
     supported_extensions = ["bvh"]
     format_name = "BVH"
 

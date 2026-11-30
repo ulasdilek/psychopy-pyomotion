@@ -223,3 +223,31 @@ class TestMarkerColors:
 def test_removed_formats_get_a_suggestion(name):
     from psychopy_pyomotion.validation import validate_mocap_path
     assert "TRC" in validate_mocap_path(name)
+
+
+NUM_FIELDS = ("autoScaleFraction", "opacity", "speed", "spatialScramble",
+              "temporalSegments", "noiseMarkerCount")
+
+
+@pytest.mark.parametrize("field", NUM_FIELDS)
+def test_number_fields_refuse_a_dollar(field):
+    """Builder's 'num' fields are code already and PsychoPy writes them into
+    the script unchanged: '$x' would be a syntax error."""
+    from psychopy_pyomotion.validation import FIELD_RULES
+
+    get = {"temporalScramble": "True", "autoScale": "all files"}.get
+    message = FIELD_RULES[field]("$scramble", get)
+    assert message and "without the $" in message and "scramble" in message
+    assert FIELD_RULES[field]("scramble", get) is None      # a variable is fine
+
+
+def test_number_field_types_match_the_component():
+    """The fields refusing '$' are exactly the component's 'num' parameters."""
+    experiment = pytest.importorskip("psychopy.experiment")
+    from psychopy_pyomotion.components.PyoMotion import BiologicalMotionComponent
+
+    exp = experiment.Experiment()
+    exp.addRoutine("trial", experiment.routines.Routine("trial", exp))
+    params = BiologicalMotionComponent(exp, "trial").params
+    nums = {k for k, p in params.items() if p.valType == "num"}
+    assert nums == set(NUM_FIELDS)

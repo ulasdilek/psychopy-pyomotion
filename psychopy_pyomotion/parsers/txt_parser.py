@@ -25,6 +25,8 @@ FORMAT = "BioMotion toolbox data3d"
 
 
 class Data3DParser(BaseMoCapParser):
+    """Read the BioMotion toolbox's data3d text files (``.txt``; mm and 120 Hz assumed)."""
+
     supported_extensions = ["txt"]
     format_name = FORMAT
 

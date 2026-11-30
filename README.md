@@ -4,6 +4,8 @@ A [PsychoPy](https://www.psychopy.org/) Builder plugin for presenting point-ligh
 
 PyoMotion loads MoCap recordings, applies optional scrambling, and renders each marker as a point on screen — frame by frame, synchronised to the monitor refresh. It is designed for cognitive and perceptual experiments where you want to show or manipulate biological motion.
 
+**Documentation:** <https://ulasdilek.github.io/psychopy-pyomotion/>: a user's guide with a step-by-step tutorial, and the code documentation.
+
 ---
 
 ## Installation
@@ -80,7 +82,7 @@ All spatial values use the component's **Spatial units**.
 | **Anchor** | `center` | Where the figure sits before scale / position / rotation. `none` = coordinates as recorded; `center` = centre of the selected markers' bounding box at the origin (the figure still travels); `center, no travel` = centred and walks in place (horizontal travel removed every frame). Rotation and mirroring (negative Scale) act about this centre. Noise markers use the same (anchored) area. Fixed for the experiment; to change it per Routine call `<name>.setAnchor('center')` from a Code component (Begin Routine). |
 | **Auto scale** | all files | Fits the figure to a share of the window height (*Fit height*). **all files**: the tallest frame over all the files sets one scale, so relative sizes between files are kept. **per file**: each file's tallest frame (files of different heights end up equally tall). **off**: use the Scale below as units per mm. |
 | **Fit height** | `0.5` | Auto scale only: the share of the window height that the tallest frame fills (`0.5` = half, `1` = the full height). Empty = `0.5`. Disabled when Auto scale is off. |
-| **Scale [x, y, z]** | *(empty)* | One number or `[x, y, z]`. **Auto scale off**: spatial units **per millimetre** of MoCap data (e.g. `0.05` with `pix` = 0.05 px/mm, as in the MATLAB BioMotion toolbox); required. **Auto scale on**: a multiplier on the automatic scale (empty or `1` = unchanged, `2` = twice as big). **Negative values mirror the figure** along that axis: `x = -1` flips left-right, `[1, -1, 1]` flips upside down, `[1, 1, -1]` flips front-back (depth; only visible after rotating). Mirroring is about the figure's centre when Anchor is not `none`. Can be *set every repeat* (e.g. `$mirror` from a conditions file: `1` / `-1`) to counterbalance direction. |
+| **Scale [x, y, z]** | *(empty)* | One number or `[x, y, z]`. **Auto scale off**: spatial units **per millimetre** of MoCap data (e.g. `0.05` with `pix` = 0.05 px/mm, as in the MATLAB BioMotion toolbox); required. **Auto scale on**: a multiplier on the automatic scale (empty or `1` = unchanged, `2` = twice as big). **Negative values mirror the figure** along that axis: `x = -1` flips left-right, `[1, -1, 1]` flips upside down, `[1, 1, -1]` flips front-back (depth; only visible after rotating). Mirroring is about the figure's centre when Anchor is not `none`. Can be *set every repeat* to counterbalance walking direction, e.g. `[mirror, 1, 1]` with a conditions column `mirror` of `1` / `-1` (a single `-1` would flip every axis, turning the figure upside down too). |
 | **Starting coord [x, y, z]** | `(0, 0, 0)` | Translation offset in spatial units, applied after scaling and rotation. |
 | **Rotation [pitch, roll, yaw]** | `(0, 0, 0)` | Rotation in degrees applied before orthographic projection. Unbounded. |
 
@@ -189,7 +191,7 @@ Frame#  Time   R.ASIS                L.ASIS                ...
 
 ## BioMotion Toolbox data3d (`.txt`)
 
-For labs moving from the MATLAB [BioMotion toolbox](https://jov.arvojournals.org/article.aspx?articleid=2121531) (van Boxtel & Lu, 2013), PyoMotion reads the toolbox's own text format, the one `BioMotion.SaveData3D` writes and `BioMotion('file.txt')` reads by default. `.txt` means this format and nothing else.
+For labs moving from the MATLAB [BioMotion toolbox](https://doi.org/10.1167/13.12.7) (van Boxtel & Lu, 2013), PyoMotion reads the toolbox's own text format, the one `BioMotion.SaveData3D` writes and `BioMotion('file.txt')` reads by default. `.txt` means this format and nothing else.
 
 - **Layout:** a number matrix, one column per marker and three rows per frame (x, y, z of frame 1, then frame 2, ...), separated by spaces or tabs. y is up. `NaN` is a missing sample.
 - **Marker names:** the file has none, so the markers are named `J1` ... `Jn`, after the toolbox's 1-based joint numbers.

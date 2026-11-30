@@ -4,6 +4,19 @@ All notable changes to PyoMotion (`psychopy-pyomotion`) are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Number fields (Fit height, Opacity, Speed, Spatial scramble, Time
+  segments, Noise marker count) refuse a leading `$` in the dialog: they are
+  code already, and PsychoPy wrote `$name` into the script as a syntax error.
+
+### Documentation
+- A documentation site with a user's guide and the code documentation:
+  <https://ulasdilek.github.io/psychopy-pyomotion/>.
+- README: mirroring the walking direction needs `[mirror, 1, 1]`; a single
+  negative Scale flips every axis.
+
 ## [1.0.0] - 2026-11-30
 
 First public release, on PyPI. Same features as 0.9.0 (the last beta,

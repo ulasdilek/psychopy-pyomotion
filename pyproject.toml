@@ -31,6 +31,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# the documentation site (docs/); PsychoPy and wx are mocked there
+docs = [
+  "sphinx>=8",
+  "furo",
+  "myst-parser>=4",
+  "matplotlib",  # figures in the user's guide (docs/_scripts/make_figures.py)
+]
 # PsychoPy is not a dependency (the plugin installs into it), but the tests
 # need it, as in the plugin template
 tests = [
@@ -40,7 +47,7 @@ tests = [
 
 [project.urls]
 homepage = "https://github.com/ulasdilek/psychopy-pyomotion"
-documentation = "https://github.com/ulasdilek/psychopy-pyomotion#readme"
+documentation = "https://ulasdilek.github.io/psychopy-pyomotion/"
 repository = "https://github.com/ulasdilek/psychopy-pyomotion"
 issues = "https://github.com/ulasdilek/psychopy-pyomotion/issues"
 changelog = "https://github.com/ulasdilek/psychopy-pyomotion/blob/main/CHANGELOG.md"

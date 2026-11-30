@@ -51,6 +51,8 @@ def _number(text: str, where: str) -> float:
 
 
 class TRCParser(BaseMoCapParser):
+    """Read TRC marker files (PathFileType 4; units and rate from the header; Y up assumed)."""
+
     supported_extensions = ["trc"]
     format_name = "TRC"
 

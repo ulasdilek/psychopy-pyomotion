@@ -88,8 +88,9 @@ def test_wheel_metadata(wheel):
     assert "Requires-Python: >=3.10" in meta
     for kw in ("psychopy", "plugin", "motion capture", "biological motion", "point-light"):
         assert kw in meta.split("Keywords: ", 1)[1].splitlines()[0]
-    for url in ("homepage", "documentation", "repository", "issues", "changelog"):
-        assert f"Project-URL: {url}, https://github.com/" in meta
+    for url in ("homepage", "repository", "issues", "changelog"):
+        assert f"Project-URL: {url}, https://github.com/ulasdilek/psychopy-pyomotion" in meta
+    assert "Project-URL: documentation, https://ulasdilek.github.io/psychopy-pyomotion/" in meta
     assert "Description-Content-Type: text/markdown" in meta
     # PsychoPy is never a required dependency (the plugin installs into it)
     requires = [line for line in meta.splitlines() if line.startswith("Requires-Dist:")]

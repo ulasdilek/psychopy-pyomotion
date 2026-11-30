@@ -40,6 +40,10 @@ Local-only (in `.gitignore`, not in the repository): `plan/` (specs, handoff, `T
 - `tests/test_packaging.py` checks the wheel's exact file list (only `psychopy_pyomotion`, icons, placeholder, LICENSE) and installs it into a fresh venv; `tests/test_entry_points.py` loads the entry point as PsychoPy's Plugin Manager does.
 - Supported PsychoPy: 2025.2 and later. The component's `version` attribute is that minimum (`"2025.2.0"`), not the plugin version; `beta = False` since 1.0.0 (0.9.0 on TestPyPI was the last beta).
 
+## Documentation site
+
+`docs/` is a Sphinx site (MyST Markdown guides, autodoc API reference, Furo theme), published to GitHub Pages at <https://ulasdilek.github.io/psychopy-pyomotion/> by `.github/workflows/docs.yml` on pushes to `main` that touch `docs/`, the package, `CHANGELOG.md` or `pyproject.toml`. Build locally with `pip install -e '.[docs]'` and `sphinx-build -W -b html docs docs/_build/html` (CI fails on warnings). PsychoPy and wx are mocked in `docs/conf.py`. The guide's figures are drawn with the runtime by `docs/_scripts/make_figures.py` (committed PNGs in `docs/_static/figures/`). When behaviour or a parameter changes, update the matching user's-guide page; the README is the short version.
+
 ## Key constraint
 
 PsychoPy is **not** a package dependency (the plugin installs into PsychoPy). The dev venv sees it via system site-packages (Homebrew Python 3.11, PsychoPy 2026.2.x), but the code must keep working without it:
