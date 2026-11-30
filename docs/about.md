@@ -14,7 +14,7 @@ If you use PyoMotion in published work, please cite the software with the
 version you used, for example:
 
 > ulasdilek. *PyoMotion: a Biological Motion component for PsychoPy Builder*
-> (version 1.0.0). https://github.com/ulasdilek/psychopy-pyomotion
+> (version 1.0.1). https://github.com/ulasdilek/psychopy-pyomotion
 
 and PsychoPy itself: Peirce, J., Gray, J. R., Simpson, S., MacAskill, M.,
 Höchenberger, R., Sogo, H., Kastman, E., & Lindeløv, J. K. (2019). PsychoPy2:
