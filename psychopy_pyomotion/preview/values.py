@@ -27,6 +27,7 @@ _BINARY = {
 }
 _UNARY = {ast.USub: operator.neg, ast.UAdd: operator.pos}
 _MAX_POWER = 64
+_MAX_INT_BITS = 1024      # bounds nested powers such as ((9**64)**64)**64
 _MAX_ITEMS = 1000
 
 # Parameters whose values are text (a ``$`` makes them code); all others are
@@ -46,6 +47,8 @@ def evaluate(code: str, names: dict | None = None):
         tree = ast.parse(str(code).strip(), mode="eval")
     except SyntaxError as exc:
         raise Unresolved(f"syntax error: {exc.msg}") from None
+    except (RecursionError, MemoryError, ValueError):  # absurd nesting, NUL bytes
+        raise Unresolved("expression too complex") from None
 
     def ev(node):
         if isinstance(node, ast.Expression):
@@ -67,15 +70,24 @@ def evaluate(code: str, names: dict | None = None):
             return _UNARY[type(node.op)](_number(ev(node.operand)))
         if isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
             left, right = _number(ev(node.left)), _number(ev(node.right))
-            if isinstance(node.op, ast.Pow) and abs(right) > _MAX_POWER:
-                raise Unresolved("exponent too large")
+            if isinstance(node.op, ast.Pow):
+                if abs(right) > _MAX_POWER:
+                    raise Unresolved("exponent too large")
+                if isinstance(left, int) and left.bit_length() * abs(right) > _MAX_INT_BITS:
+                    raise Unresolved("number too large")
             try:
-                return _BINARY[type(node.op)](left, right)
+                result = _BINARY[type(node.op)](left, right)
             except (ZeroDivisionError, OverflowError, ValueError) as exc:
                 raise Unresolved(str(exc)) from None
+            if isinstance(result, int) and result.bit_length() > _MAX_INT_BITS:
+                raise Unresolved("number too large")
+            return result
         raise Unresolved(f"{type(node).__name__} is not allowed in the preview")
 
-    return ev(tree)
+    try:
+        return ev(tree)
+    except RecursionError:
+        raise Unresolved("expression too complex") from None
 
 
 def _number(value):
@@ -115,7 +127,7 @@ def value_of(state: ParamState, row: dict | None = None):
         if state.valType == "color":
             try:          # (1, 1, 1) style colours are literals
                 return ast.literal_eval(code)
-            except (ValueError, SyntaxError):
+            except (ValueError, SyntaxError, RecursionError, MemoryError):
                 return code   # a colour name or hex string
         return text
     if code in ("", "None"):

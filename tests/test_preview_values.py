@@ -72,3 +72,23 @@ def test_resolve_reports_defaults_used():
     assert values["scale"] == [-0.25, 0.25, -0.25]
     assert values["speed"] == 1.0 and values["opacity"] == 1
     assert used == ["speed", "opacity"]
+
+
+@pytest.mark.parametrize("code", [
+    "((((9**64)**64)**64)**64)**64",   # every exponent within the limit
+    "(2**64)**64 * (2**64)**64",
+    "-" * 200_000 + "1",                # nesting deeper than the parser allows
+    "(" * 300 + "1" + ")" * 300,
+])
+def test_hostile_values_are_refused_quickly(code):
+    """A .psyexp or conditions file can't hang Builder through the preview."""
+    import time
+    start = time.perf_counter()
+    with pytest.raises(Unresolved):
+        evaluate(code)
+    assert time.perf_counter() - start < 1.0
+
+
+def test_large_but_reasonable_numbers_still_work():
+    assert evaluate("2**64") == 2**64
+    assert evaluate("10**6 * 3") == 3_000_000

@@ -4,6 +4,16 @@ All notable changes to PyoMotion (`psychopy-pyomotion`) are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+- The dialog preview's restricted evaluator bounds the size of numbers and
+  the nesting of expressions, so a hostile experiment or conditions file
+  can't freeze Builder.
+- The external preview removes its temporary folder.
+- Workflow actions are pinned to commit hashes; checkouts don't keep the
+  job token.
+
 ## [0.9.0] - 2026-11-30 (TestPyPI only)
 
 First packaged version, published to TestPyPI only. It gathers all development so far

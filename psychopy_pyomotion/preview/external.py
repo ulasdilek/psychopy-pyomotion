@@ -13,6 +13,7 @@ Escape (or closing the window) quits.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -62,12 +63,20 @@ def launch(cwd=None, **spec) -> subprocess.Popen:
                             cwd=str(cwd) if cwd else None)
 
 
+def _remove_launch_folder(folder: Path) -> None:
+    """Delete the temporary folder made by :func:`launch` (spec and launcher
+    script are read by now); only a folder it created."""
+    if folder.name.startswith("pyomotion-preview-") and folder.parent == Path(tempfile.gettempdir()):
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def main(spec_path) -> None:  # pragma: no cover - runs in its own process with a window
     from psychopy import core, event, visual
 
     from psychopy_pyomotion.runtime import PyoMotionStim
 
     spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+    _remove_launch_folder(Path(spec_path).parent)
     w = spec["window"]
     win = visual.Window(size=w["size"], fullscr=w["fullscreen"], screen=w["screen"],
                         units=w["units"], color=w["color255"], colorSpace="rgb255",
