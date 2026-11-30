@@ -4,7 +4,7 @@ All notable changes to PyoMotion (`psychopy-pyomotion`) are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - unreleased
+## [1.0.0] - 2026-11-30
 
 First public release, on PyPI. Same features as 0.9.0 (the last beta,
 TestPyPI only), with the security fixes below. The component is no longer
