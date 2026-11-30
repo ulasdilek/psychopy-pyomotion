@@ -1,0 +1,89 @@
+name: Tests
+
+# The whole test suite with PsychoPy installed (FR-281), on macOS, Windows and
+# Linux, against both supported PsychoPy versions:
+#   - 2025.2 (the minimum; Python 3.10, Builder in psychopy.app)
+#   - 2026.2 (Python 3.11, Builder in the separate psychopy-app package)
+# PsychoPy 2025.2 pins setuptools 70.3, so the wheel-building tests
+# (setuptools>=77) run only in the 2026.2 jobs.
+# Dialog tests open hidden wx windows: on Linux they run under xvfb-run.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }} · PsychoPy ${{ matrix.psychopy }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-24.04]
+        psychopy: ["2025.2", "2026.2"]
+        include:  # adds Python and the pip requirement to each PsychoPy version
+          - psychopy: "2025.2"
+            python: "3.10"
+            requirement: "'psychopy==2025.2.4'"
+          - psychopy: "2026.2"
+            python: "3.11"
+            requirement: "'psychopy==2026.2.*' 'psychopy-app==2026.2.*' 'setuptools>=77'"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install Linux libraries (wx, audio, display)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgtk-3-0t64 libnotify4 libsdl2-2.0-0 \
+            libwebkit2gtk-4.1-0 libxtst6 libsm6 libgl1 libglu1-mesa freeglut3-dev \
+            libusb-1.0-0-dev portaudio19-dev libasound2-dev libpulse-dev \
+            libportaudio2 libsndfile1 libxkbcommon-x11-0 libegl1
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      - name: Install wxPython (Linux, prebuilt wheel)
+        # PyPI only has wxPython's source for Linux (an hour to build);
+        # wxPython publishes wheels per Ubuntu release
+        if: runner.os == 'Linux'
+        run: >
+          python -m pip install wxPython==4.2.2
+          -f https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-24.04/
+
+      - name: Install the plugin with PsychoPy ${{ matrix.psychopy }}
+        shell: bash
+        run: python -m pip install ${{ matrix.requirement }} -e ".[tests]"
+
+      - name: Show versions
+        shell: bash
+        run: python -m pip list | grep -iE "^(psychopy|wxpython|numpy|c3d|setuptools|pytest) "
+
+      - name: Run tests
+        if: runner.os != 'Linux'
+        run: python -m pytest -q
+
+      - name: Run tests (virtual display)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" python -m pytest -q

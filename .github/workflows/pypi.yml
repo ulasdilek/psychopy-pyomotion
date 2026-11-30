@@ -1,0 +1,130 @@
+name: Publish
+
+# Builds the sdist and wheel when a GitHub Release is published and uploads
+# them with trusted publishing (no tokens; FR-282). The file name, pypi.yml,
+# must match the trusted publisher registered on (Test)PyPI.
+#
+# Where it goes:
+#   - TestPyPI, unless BOTH: the release is not marked "pre-release" AND the
+#     repository variable PUBLISH_TO_PYPI is "true" (Settings > Secrets and
+#     variables > Actions > Variables). Then PyPI, which is public and
+#     permanent (AD-24): set the variable only when that is decided.
+#   - The release tag must equal the package version in pyproject.toml
+#     ("0.9.0" or "v0.9.0"), or the job fails before anything is uploaded.
+#
+# No GitHub environment while the repository is private (the free plan has
+# none there). Once it is public, create an environment "pypi" and add
+# `environment: pypi` to the publish job, and to the publisher on PyPI.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    outputs:
+      target: ${{ steps.target.outputs.target }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Tag must equal the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          echo "tag: $TAG, pyproject.toml version: $VERSION"
+          if [ "${TAG#v}" != "$VERSION" ]; then
+            echo "::error::Release tag '$TAG' does not match the package version '$VERSION'"
+            exit 1
+          fi
+
+      - name: Choose TestPyPI or PyPI
+        id: target
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+          PUBLISH_TO_PYPI: ${{ vars.PUBLISH_TO_PYPI }}
+        run: |
+          if [ "$PRERELEASE" != "true" ] && [ "$PUBLISH_TO_PYPI" = "true" ]; then
+            TARGET=pypi
+          else
+            TARGET=testpypi
+          fi
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "Publishing to: $TARGET" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check --strict dist/*
+          ls -l dist
+
+      - name: Wheel holds only the plugin package
+        run: |
+          python - <<'EOF'
+          import glob, zipfile
+          (whl,) = glob.glob("dist/*.whl")
+          tops = {n.split("/")[0] for n in zipfile.ZipFile(whl).namelist()}
+          print(sorted(tops))
+          assert all(t == "psychopy_pyomotion" or t.startswith("psychopy_pyomotion-") for t in tops), tops
+          EOF
+
+      - name: Keep the files
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Upload to ${{ needs.build.outputs.target }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # trusted publishing
+    steps:
+      - name: Get the files
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Upload to TestPyPI
+        if: needs.build.outputs.target == 'testpypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+      - name: Upload to PyPI
+        if: needs.build.outputs.target == 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  attach:
+    name: Attach files to the release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get the files
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Upload to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
