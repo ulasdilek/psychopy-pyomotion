@@ -3,7 +3,7 @@
 ## Set up
 
 PyoMotion is developed with Python 3.11 and a PsychoPy installed in the same
-Python (it supports Python 3.10 or later and PsychoPy 2025.2 or later).
+Python (it supports Python 3.9 or later and PsychoPy 2025.2 or later).
 
 ```bash
 git clone https://github.com/ulasdilek/psychopy-pyomotion.git
@@ -53,7 +53,8 @@ Conventions in the tests:
 ## Continuous integration
 
 `.github/workflows/tests.yml` runs the whole suite on macOS, Windows and Linux,
-with PsychoPy 2025.2.4 on Python 3.10 and PsychoPy 2026.2 on Python 3.11, for
+with PsychoPy 2025.2.4 on Python 3.10 and PsychoPy 2026.2 on Python 3.11, plus
+PsychoPy 2025.2.4 on Python 3.9 on Linux (the oldest supported Python), for
 every push to `main` and every pull request. Linux installs wxPython's
 prebuilt Ubuntu wheels and runs under a virtual display. PsychoPy 2025.2.4 pins
 setuptools 70.3, so the wheel tests skip there.

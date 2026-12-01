@@ -79,7 +79,7 @@ def test_resolve_reports_defaults_used():
     "(2**64)**64 * (2**64)**64",
     "-" * 200_000 + "1",                # nesting deeper than the parser allows
     "(" * 300 + "1" + ")" * 300,
-])
+], ids=["nested-powers", "product-of-powers", "deep-unary", "deep-parentheses"])
 def test_hostile_values_are_refused_quickly(code):
     """A .psyexp or conditions file can't hang Builder through the preview."""
     import time

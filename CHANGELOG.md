@@ -4,6 +4,24 @@ All notable changes to PyoMotion (`psychopy-pyomotion`) are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Python 3.9 is supported (was 3.10 or later); tested with Python 3.9 to 3.12.
+
+### Documentation
+- Which PsychoPy versions work, from a compatibility test of PsychoPy 2022.2 to
+  2026.2 on Linux, macOS and Windows: 2025.2 and later fully; 2024.2 and 2025.1
+  run experiments without the dialog's information panel, preview and checks;
+  2024.1 and older aren't supported.
+
+### Tests
+- Hostile-value test cases have short names (Windows limits environment
+  variables, where pytest stores the test name, to 32,767 characters).
+- The entry-point test also works with PsychoPy versions whose `PluginStub` is
+  in `psychopy.tools.pkgtools` or doesn't exist.
+- CI also tests PsychoPy 2025.2 on Python 3.9 (Linux).
+
 ## [1.0.1] - 2026-12-01
 
 ### Fixed

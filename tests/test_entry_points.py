@@ -12,9 +12,15 @@ import pytest
 
 pytest.importorskip("psychopy.plugins")
 
-# the template imports PluginStub from psychopy.tools.pkgtools; since 2025.2 at
-# least it lives in psychopy.plugins
-from psychopy.plugins import PluginStub, activatePlugins  # noqa: E402
+from psychopy.plugins import activatePlugins  # noqa: E402
+
+try:  # PsychoPy 2025.2 and later
+    from psychopy.plugins import PluginStub  # noqa: E402
+except ImportError:  # older releases (and the plugin template)
+    try:
+        from psychopy.tools.pkgtools import PluginStub  # noqa: E402
+    except ImportError:  # PsychoPy without plugin stubs
+        PluginStub = None
 
 
 def test_entry_points():
@@ -24,6 +30,6 @@ def test_entry_points():
     for ep in eps:
         mod = importlib.import_module(ep.group)
         cls = getattr(mod, ep.name)
-        if isinstance(cls, type):
+        if isinstance(cls, type) and PluginStub is not None:
             assert not issubclass(cls, PluginStub)
         assert cls is ep.load()

@@ -10,7 +10,7 @@ PyoMotion loads MoCap recordings, applies optional scrambling, and renders each 
 
 ## Installation
 
-**Requirements:** PsychoPy **2025.2 or later** (tested with the standalone app 2025.2.4 and PsychoPy 2026.2), Python 3.10 or later. Installing the plugin also installs `numpy` and [`c3d`](https://pypi.org/project/c3d/); PsychoPy itself is not installed by the plugin, which goes into PsychoPy's own Python.
+**Requirements:** PsychoPy **2025.2 or later** (tested with 2025.2, 2026.1 and 2026.2, and the standalone app 2025.2.4), Python 3.9 or later (tested 3.9 to 3.12). With PsychoPy 2024.2 and 2025.1 experiments run, but the dialog's information panel, preview and value checks are unavailable; PsychoPy 2024.1 and older aren't supported. Installing the plugin also installs `numpy` and [`c3d`](https://pypi.org/project/c3d/); PsychoPy itself is not installed by the plugin, which goes into PsychoPy's own Python.
 
 Install it into PsychoPy's own Python, in one of these ways:
 

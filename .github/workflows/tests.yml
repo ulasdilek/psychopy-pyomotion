@@ -4,6 +4,7 @@ name: Tests
 # Linux, against both supported PsychoPy versions:
 #   - 2025.2 (the minimum; Python 3.10, Builder in psychopy.app)
 #   - 2026.2 (Python 3.11, Builder in the separate psychopy-app package)
+#   - and 2025.2 on Python 3.9 (the oldest supported Python), Linux only
 # PsychoPy 2025.2 pins setuptools 70.3, so the wheel-building tests
 # (setuptools>=77) run only in the 2026.2 jobs.
 # Dialog tests open hidden wx windows: on Linux they run under xvfb-run.
@@ -41,6 +42,12 @@ jobs:
           - psychopy: "2026.2"
             python: "3.11"
             requirement: "'psychopy==2026.2.*' 'psychopy-app==2026.2.*' 'setuptools>=77'"
+          # the oldest supported Python, on Linux only (on macOS PsychoPy
+          # 2025.2 can't be installed on 3.9: no PyTables wheel there)
+          - os: ubuntu-24.04
+            psychopy: "2025.2 (Python 3.9)"
+            python: "3.9"
+            requirement: "'psychopy==2025.2.4'"
 
     steps:
       - name: Checkout

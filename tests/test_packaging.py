@@ -85,7 +85,7 @@ def test_wheel_metadata(wheel):
     # complete metadata (FR-274)
     assert "License-Expression: MIT" in meta
     assert "Author-email: ulasdilek <ulas.dilek@bilkent.edu.tr>" in meta
-    assert "Requires-Python: >=3.10" in meta
+    assert "Requires-Python: >=3.9" in meta
     for kw in ("psychopy", "plugin", "motion capture", "biological motion", "point-light"):
         assert kw in meta.split("Keywords: ", 1)[1].splitlines()[0]
     for url in ("homepage", "repository", "issues", "changelog"):
