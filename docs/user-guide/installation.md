@@ -5,17 +5,6 @@
 - **PsychoPy 2025.2 or later**: the standalone app or a pip installation.
 - **Python 3.9 or later** (the standalone apps include their own).
 
-| PsychoPy | Support |
-|----------|---------|
-| 2025.2, 2026.1, 2026.2 | full: experiments, the dialog's information and preview panel, value checks |
-| 2024.2, 2025.1 | experiments run, but the dialog is PsychoPy's standard one: no information panel, preview or value checks |
-| 2024.1 and older | not supported: settings that change every repeat generate code that fails |
-
-These were tested on Linux, macOS and Windows with Python 3.9 to 3.12 (Python 3.8
-isn't possible: the `c3d` library needs 3.9). On Windows the tests pass; running
-experiments was checked on macOS and Linux only, because the CI machines have no
-graphics driver.
-
 Installing PyoMotion also installs [`numpy`](https://numpy.org) and
 [`c3d`](https://pypi.org/project/c3d/). It does **not** install PsychoPy: it is a
 plugin, installed *into* the Python that PsychoPy runs on.

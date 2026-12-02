@@ -76,17 +76,30 @@ without them. `.github/workflows/docs.yml` builds the site on every push to
 
 ## Releasing
 
-1. Update the version in `pyproject.toml` (semantic versioning: a parameter
-   renamed or removed is a breaking change) and add a `CHANGELOG.md` entry.
-2. Push to `main` and wait for the tests to pass.
-3. Create a GitHub release whose tag equals the version (`1.0.1` or `v1.0.1`).
-   `.github/workflows/pypi.yml` checks the tag, builds and checks the sdist and
-   wheel, and uploads them with PyPI trusted publishing, after a maintainer
-   approves the `pypi` environment's deployment.
-4. A pre-release, or a release while the repository variable `PUBLISH_TO_PYPI`
-   isn't `true`, goes to TestPyPI instead.
+Releases are made from the `release` branch; pushes to `main` never publish.
 
-A version number can never be reused on PyPI, even after deleting a release.
+1. On `main`, raise the version in `pyproject.toml` (semantic versioning: a
+   parameter renamed or removed is a breaking change) and add a
+   `## [x.y.z] - date` section to `CHANGELOG.md`.
+2. Push to `main` and wait for the tests to pass.
+3. Fast-forward `release` to `main` and push it:
+
+   ```bash
+   git push origin main:release
+   ```
+
+   `.github/workflows/pypi.yml` builds and checks the sdist and wheel, uploads
+   them with PyPI trusted publishing after a maintainer approves the `pypi`
+   environment's deployment, then creates the tag (the bare version, e.g.
+   `1.0.2`) and the GitHub release, with the changelog section as notes and
+   the files attached. A version that is tagged already publishes nothing.
+4. A pre-release version (e.g. `1.1.0rc1`), or any version while the
+   repository variable `PUBLISH_TO_PYPI` isn't `true`, goes to TestPyPI
+   instead.
+
+`main` and `release` are protected (no force-push or deletion, linear
+history), and version tags can't be moved or deleted. A version number can
+never be reused on PyPI, even after deleting a release.
 
 ## Reporting problems
 
